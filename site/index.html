@@ -103,69 +103,6 @@ mail.add(box(0.3,1.4,0.3,0x795548,0,0.7,0));
 mail.add(box(1.0,0.8,0.7,0xd32f2f,0,1.8,0));
 mail.position.set(-5,0,4.5); scene.add(mail);
 
-function makePerson(colors) {
-  const mTorso = lam(colors.top), mPants = lam(colors.legs), mHead = lam(colors.skin);
-  const body = { torso: new THREE.Group(), head: new THREE.Group(),
-                 armL: new THREE.Group(), armR: new THREE.Group(),
-                 legL: new THREE.Group(), legR: new THREE.Group() };
-  body.torso.add(part(mTorso, [2.06, 2, 1.06], [0, 0, 0]));
-  body.head.position.set(0, 1.1, 0);
-  body.head.add(part(mHead, [1.2, 1.2, 1.2], [0, 0.6, 0]));
-  for (const ex of [-0.24, 0.24]) body.head.add(part(mFace, [0.15, 0.12, 0.08], [ex, 0.74, 0.6]));
-  body.head.add(part(mFace, [0.34, 0.07, 0.08], [0, 0.46, 0.6]));
-  body.head.add(part(lam(colors.hair), [1.3, 0.5, 1.3], [0, 1.35, 0]));
-  body.armL.position.set(-1.5, 0.9, 0); body.armR.position.set(1.5, 0.9, 0);
-  for (const g of [body.armL, body.armR]) { g.add(part(mTorso, [1.04, 1.55, 1.04], [0, -0.78, 0])); }
-  body.legL.position.set(-0.5, -1, 0); body.legR.position.set(0.5, -1, 0);
-  for (const g of [body.legL, body.legR]) { g.add(part(mPants, [1, 2, 1], [0, -1, 0])); }
-  body.torso.add(body.head, body.armL, body.armR, body.legL, body.legR);
-  const r = new THREE.Group();
-  r.add(body.torso);
-  r.scale.setScalar(2.5 / 5);
-  body.torso.position.set(0, 3, 0);
-  r.visible = false;
-  scene.add(r);
-  return { root: r, skel: body };
-}
-const lily = makePerson({ top: 0x8a4a9a, legs: 0x2a2a34, skin: 0xf0c9a0, hair: 0x3a2418 });
-const mum  = makePerson({ top: 0x5a6a7a, legs: 0x3a3a44, skin: 0xe8bd96, hair: 0x6a4a30 });
-
-const school = new THREE.Group();
-school.visible = false;
-scene.add(school);
-school.add(box(26, 0.2, 8, 0xbfb8a8, 0, 0.1, 0));
-school.add(box(26, 6, 0.3, 0xa8b6a0, 0, 3, -4));
-school.add(box(26, 6, 0.3, 0xa8b6a0, 0, 3, 4));
-for (let i=-11;i<=11;i+=3.6) {
-  school.add(box(1.5, 3.4, 0.2, 0x6a5a48, i, 1.7, -3.8));
-  school.add(box(3.2, 0.16, 0.5, 0xf6f2dc, i+1.8, 5.4, 0));
-}
-for (let i=-10;i<=10;i+=1.5) school.add(box(0.7, 1.5, 0.5, 0x4a5a6a, i, 1.9, 3.6));
-
-const bedroom = new THREE.Group();
-bedroom.visible = false;
-scene.add(bedroom);
-bedroom.add(box(10, 0.2, 10, 0x8a7a68, 0, 0.1, 0));
-bedroom.add(box(10, 6, 0.3, 0x9a8f7a, 0, 3, -5));
-bedroom.add(box(3.4, 1.6, 6, 0xb8a48a, -3, 0.9, 0));
-bedroom.add(box(3.4, 0.5, 6, 0xe8e0d0, -3, 1.9, 0));
-bedroom.add(box(1.4, 0.16, 1.4, 0xd8ddd8, 1, 1.6, 0));
-bedroom.add(box(0.5, 0.1, 0.9, 0x222228, 1, 1.72, 0));
-bedroom.add(box(0.44, 0.02, 0.8, 0x9fd8ff, 1, 1.79, 0));
-
-const kitchen = new THREE.Group();
-kitchen.visible = false;
-scene.add(kitchen);
-kitchen.add(box(10, 0.2, 10, 0xb0a89a, 0, 0.1, 0));
-kitchen.add(box(10, 6, 0.3, 0xc8c0ae, 0, 3, -5));
-kitchen.add(box(8, 2.2, 1.4, 0xd8cdb8, 0, 1.1, -3.8));
-kitchen.add(box(1.6, 0.35, 8, 0xd8cdb8, 0, 1.6, -4));
-kitchen.add(box(0.6, 0.02, 0.8, 0xf6f4ee, 0, 1.8, -3.6));
-
-const paperBig = box(0.5, 0.7, 0.02, 0xf6f4ee, 0, 0, 0);
-paperBig.visible = false;
-scene.add(paperBig);
-
 const SUIT = 0x1b1b1f, SHIRT = 0xf0f0f0, TIE = 0x2b2b30,
       CAP = 0x121216, TROUSER = 0x22222a, BLUE = 0x2f6fd0;
 
@@ -226,6 +163,74 @@ root.scale.setScalar(2.5 / 5);
 skel.torso.position.set(0, 3, 0);
 scene.add(root);
 
+function makePerson(colors) {
+  const mTorso = lam(colors.top), mPants = lam(colors.legs), mHead = lam(colors.skin);
+  const body = { torso: new THREE.Group(), head: new THREE.Group(),
+                 armL: new THREE.Group(), armR: new THREE.Group(),
+                 legL: new THREE.Group(), legR: new THREE.Group() };
+  body.torso.add(part(mTorso, [2.06, 2, 1.06], [0, 0, 0]));
+  body.head.position.set(0, 1.1, 0);
+  body.head.add(part(mHead, [1.2, 1.2, 1.2], [0, 0.6, 0]));
+  for (const ex of [-0.24, 0.24]) body.head.add(part(mFace, [0.15, 0.12, 0.08], [ex, 0.74, 0.6]));
+  body.head.add(part(mFace, [0.34, 0.07, 0.08], [0, 0.46, 0.6]));
+  body.head.add(part(lam(colors.hair), [1.3, 0.5, 1.3], [0, 1.35, 0]));
+  body.armL.position.set(-1.5, 0.9, 0); body.armR.position.set(1.5, 0.9, 0);
+  for (const g of [body.armL, body.armR]) { g.add(part(mTorso, [1.04, 1.55, 1.04], [0, -0.78, 0])); }
+  body.legL.position.set(-0.5, -1, 0); body.legR.position.set(0.5, -1, 0);
+  for (const g of [body.legL, body.legR]) { g.add(part(mPants, [1, 2, 1], [0, -1, 0])); }
+  body.torso.add(body.head, body.armL, body.armR, body.legL, body.legR);
+  const r = new THREE.Group();
+  r.add(body.torso);
+  r.scale.setScalar(2.5 / 5);
+  body.torso.position.set(0, 3, 0);
+  r.visible = false;
+  scene.add(r);
+  return { root: r, skel: body };
+}
+
+const school = new THREE.Group();
+school.visible = false;
+scene.add(school);
+school.add(box(26, 0.2, 8, 0xbfb8a8, 0, 0.1, 0));
+school.add(box(26, 6, 0.3, 0xa8b6a0, 0, 3, -4));
+school.add(box(26, 6, 0.3, 0xa8b6a0, 0, 3, 4));
+for (let i=-11;i<=11;i+=3.6) {
+  school.add(box(1.5, 3.4, 0.2, 0x6a5a48, i, 1.7, -3.8));
+  school.add(box(3.2, 0.16, 0.5, 0xf6f2dc, i+1.8, 5.4, 0));
+}
+for (let i=-10;i<=10;i+=1.5) school.add(box(0.7, 1.5, 0.5, 0x4a5a6a, i, 1.9, 3.6));
+school.add(box(0.75, 1.6, 0.55, 0x5a6a7a, 0.4, 1.9, 2.5));
+school.add(box(0.8, 1.5, 0.85, 0x2f3a46, 0.4, 1.9, 2.9));
+school.add(box(0.5, 0.04, 0.7, 0xf6f4ee, 0.4, 0.22, 2.2));
+
+const bedroom = new THREE.Group();
+bedroom.visible = false;
+scene.add(bedroom);
+bedroom.add(box(10, 0.2, 10, 0x8a7a68, 0, 0.1, 0));
+bedroom.add(box(10, 6, 0.3, 0x9a8f7a, 0, 3, -5));
+bedroom.add(box(3.4, 1.6, 6, 0xb8a48a, -3, 0.9, 0));
+bedroom.add(box(3.4, 0.5, 6, 0xe8e0d0, -3, 1.9, 0));
+bedroom.add(box(1.4, 0.16, 1.4, 0xd8ddd8, 1, 1.6, 0));
+bedroom.add(box(0.5, 0.1, 0.9, 0x222228, 1, 1.72, 0));
+const bphone = box(0.44, 0.02, 0.8, 0x9fd8ff, 1, 1.79, 0);
+bedroom.add(bphone);
+
+const kitchen = new THREE.Group();
+kitchen.visible = false;
+scene.add(kitchen);
+kitchen.add(box(10, 0.2, 10, 0xb0a89a, 0, 0.1, 0));
+kitchen.add(box(10, 6, 0.3, 0xc8c0ae, 0, 3, -5));
+kitchen.add(box(8, 2.2, 1.4, 0xd8cdb8, 0, 1.1, -3.8));
+kitchen.add(box(1.6, 0.35, 8, 0xd8cdb8, 0, 1.6, -4));
+kitchen.add(box(0.6, 0.02, 0.8, 0xf6f4ee, 0, 1.8, -3.6));
+const paperHand = box(0.5, 0.7, 0.02, 0xf8f6f0, 0, 0, 0);
+paperHand.visible = false;
+scene.add(paperHand);
+
+const paperBig = box(0.5, 0.7, 0.02, 0xf6f4ee, 0, 0, 0);
+paperBig.visible = false;
+scene.add(paperBig);
+
 const capEl = document.getElementById('cap');
 capEl.style.opacity = '0';
 function cap(s){ capEl.textContent = s; capEl.style.opacity = s ? '1' : '0'; }
@@ -257,7 +262,23 @@ function loopAnim(name, t){
     skel.head.rotation.y = swing*0.08;
   }
   if (name==='wave'){ skel.armR.rotation.z=-Math.PI*0.85+Math.sin(t*9)*0.3; skel.head.rotation.z=Math.sin(t*2)*0.12; }
-  if (name==='dance'){ skel.torso.rotation.y=Math.sin(t*5)*0.5; skel.armL.rotation.z=Math.PI*0.7+Math.sin(t*10)*0.3; skel.armR.rotation.z=-Math.PI*0.7-Math.sin(t*10)*0.3; skel.torso.position.y=3+Math.abs(Math.sin(t*5))*0.4; }
+}
+
+function loopAnimOn(sk, name, t){
+  if (name === 'walk') {
+    const w = t * 5.2, swing = Math.sin(w);
+    sk.legL.rotation.x =  swing * 0.55;
+    sk.legR.rotation.x = -swing * 0.55;
+    sk.armL.rotation.x = -swing * 0.5;
+    sk.armR.rotation.x =  swing * 0.5;
+    sk.torso.position.y = 3 + Math.abs(Math.sin(w)) * 0.09;
+    sk.torso.rotation.y = -swing * 0.1;
+    sk.head.rotation.y  =  swing * 0.06;
+  } else {
+    sk.torso.position.y = 3 + Math.sin(t * 2) * 0.06;
+    sk.armL.rotation.z = 0.06 + Math.sin(t * 2) * 0.04;
+    sk.armR.rotation.z = -sk.armL.rotation.z;
+  }
 }
 
 function loopAnim2(sk, t){
@@ -265,6 +286,48 @@ function loopAnim2(sk, t){
   sk.armL.rotation.z = 0.08 + Math.sin(t*1.7)*0.03;
   sk.armR.rotation.z = -sk.armL.rotation.z;
 }
+
+const lily = makePerson({ top: 0x8a4a9a, legs: 0x2a2a34, skin: 0xf0c9a0, hair: 0x3a2418 });
+const mum  = makePerson({ top: 0x5a6a7a, legs: 0x3a3a44, skin: 0xe8bd96, hair: 0x6a4a30 });
+
+const crowdColors = [
+  { top:0xd05a4a, legs:0x2c2c38, skin:0xf0c9a0, hair:0x2a1a10 },
+  { top:0x4a9ad0, legs:0x3a3a46, skin:0xe8bd96, hair:0x5a3a20 },
+  { top:0x6bbf5a, legs:0x2a2a34, skin:0xd9a878, hair:0x1a1208 },
+  { top:0xd9c04a, legs:0x3a3a46, skin:0xf4d4b0, hair:0x8a5a2a },
+  { top:0x9a5ad0, legs:0x2c2c38, skin:0xe0b088, hair:0x3a2418 },
+  { top:0xd07a3a, legs:0x3a3a46, skin:0xf0c9a0, hair:0x2a1a10 }
+];
+const crowd = [];
+for (let k = 0; k < 6; k++) {
+  const person = makePerson(crowdColors[k]);
+  person.root.visible = false;
+  person.lane = (k % 3 - 1) * 1.6;
+  person.speed = 0.45 + k * 0.07;
+  person.phase = k * 1.7;
+  crowd.push(person);
+}
+
+const dog = new THREE.Group();
+dog.add(box(0.5, 0.4, 0.9, 0x8a5a34, 0, 0.5, 0));
+dog.add(box(0.36, 0.34, 0.36, 0x9a6a40, 0, 0.72, 0.52));
+dog.add(box(0.16, 0.2, 0.12, 0x2a1a10, 0, 0.62, 0.72));
+dog.add(box(0.1, 0.28, 0.1, 0x8a5a34, -0.18, 0.2, -0.34));
+dog.add(box(0.1, 0.28, 0.1, 0x8a5a34,  0.18, 0.2, -0.34));
+dog.add(box(0.1, 0.28, 0.1, 0x8a5a34, -0.18, 0.2,  0.34));
+dog.add(box(0.1, 0.28, 0.1, 0x8a5a34,  0.18, 0.2,  0.34));
+dog.add(box(0.1, 0.3, 0.1, 0x8a5a34, 0, 0.85, -0.44));
+dog.visible = false;
+scene.add(dog);
+
+const car = new THREE.Group();
+car.add(box(2.4, 0.8, 4.4, 0xc0392b, 0, 0.7, 0));
+car.add(box(2.1, 0.7, 2.0, 0x2a2a34, 0, 1.45, -0.2));
+for (const zz of [-1.4, 1.4]) for (const xx of [-1.1, 1.1]) {
+  car.add(box(0.4,0.5,0.5,0x111114, xx, 0.35, zz));
+}
+car.visible = false;
+scene.add(car);
 
 const STORY = [
   { d:  8, who:'none',   cap:'In this town, everyone knew everyone. Or at least, that\u2019s what they thought.' },
@@ -311,16 +374,17 @@ function subtitle(text, keys){
 function storyAt(time){
   const i = sceneIndexAt(time);
   const start = STORY_START[i];
-  const u = Math.min((time - start) / STORY[i].d, 1);
+  const dur = STORY[i].d;
+  const u = Math.min((time - start) / dur, 1);
   const set = PATHS[i].set;
 
   school.visible  = (set === 'school');
   bedroom.visible = (set === 'bedroom');
   kitchen.visible = (set === 'kitchen');
-  paperBig.visible = (i === 5);
+  paperHand.visible = (i === 6);
 
   const who = STORY[i].who;
-  root.visible      = (i === 1 || i === 2);
+  root.visible      = (i === 1 || i === 2 || i === 4 || i === 5);
   lily.root.visible = (who === 'lilyMum');
   mum.root.visible  = (who === 'lilyMum');
 
@@ -334,32 +398,74 @@ function storyAt(time){
   lily.root.position.set(0,0,0); lily.root.rotation.set(0,0,0);
   mum.root.position.set(0,0,0);  mum.root.rotation.set(0,0,0);
 
-  if (i === 1) {
-    root.position.x = -5 + u * 7;
-    root.rotation.y = Math.PI * 0.6;
-    loopAnim('walk', time);
-  } else if (i === 2) {
-    loopAnim('idle', time);
-  } else if (i === 6) {
-    lily.root.position.x = -1.6; lily.root.rotation.y = 0.5;
-    mum.root.position.x  =  1.6; mum.root.rotation.y = -0.5;
-    loopAnim('idle', time);
-    loopAnim2(mum.skel, time);
-    lily.skel.armL.rotation.x = -1.1;
-    lily.skel.armR.rotation.x = -1.1;
+  for (let c = 0; c < crowd.length; c++) {
+    const p = crowd[c];
+    const onSchool = (set === 'school');
+    p.root.visible = onSchool || (set === 'town');
+    if (!p.root.visible) continue;
+    const span = onSchool ? 9 : 12;
+    const raw = (time * p.speed + p.phase) % (span * 2);
+    const fwd = raw < span;
+    p.root.position.set(fwd ? -span/2 + raw : span/2 - (raw - span), 0, p.lane);
+    p.root.rotation.y = (fwd ? 0 : Math.PI) + (onSchool ? Math.PI*0.5 : 0);
+    loopAnimOn(p.skel, 'walk', time + p.phase);
   }
 
+  dog.visible = (set === 'town');
+  if (dog.visible) {
+    dog.position.set(((time * 1.6) % 22) - 11, Math.abs(Math.sin(time*8)) * 0.08, 3.4);
+    dog.rotation.y = Math.PI;
+  }
+  car.visible = (set === 'town');
+  if (car.visible) {
+    car.position.set(((time * 3.2) % 44) - 22, 0, 6.4);
+    car.rotation.y = Math.PI;
+  }
+
+  if (i === 1) {
+    root.position.x = -5 + u * 8;
+    root.rotation.y = Math.PI * 0.5;
+    loopAnimOn(skel, 'walk', time);
+  } else if (i === 2) {
+    loopAnim('idle', time);
+    const glow = 0.45 + 0.55 * Math.abs(Math.sin(time * 2.2));
+    bphone.material.color.setRGB(0.62*glow, 0.85*glow, glow);
+  } else if (i === 4 || i === 5) {
+    root.position.x = 0.4;
+    root.rotation.y = 0.4 + Math.sin(time * 0.9) * 0.12;
+    loopAnimOn(skel, 'idle', time);
+    skel.armR.rotation.x = -1.35 + Math.sin(time * 2.4) * 0.10;
+    skel.head.rotation.x = 0.22 + Math.sin(time * 1.4) * 0.05;
+    if (i === 5) skel.armL.rotation.x = -1.10;
+  } else if (i === 6) {
+    lily.root.position.x = -1.7; lily.root.rotation.y = 0.55;
+    mum.root.position.x  =  1.7; mum.root.rotation.y = -0.55;
+    loopAnimOn(lily.skel, 'idle', time);
+    lily.skel.armL.rotation.x = -1.15 + Math.sin(time * 6.5) * 0.05;
+    lily.skel.armR.rotation.x = -1.15 + Math.sin(time * 6.5 + 0.4) * 0.05;
+    lily.skel.head.rotation.x = 0.12;
+    loopAnim2(mum.skel, time);
+    const read = Math.min(u * 2.2, 1);
+    mum.skel.armL.rotation.x = -1.05 * read;
+    mum.skel.armR.rotation.x = -1.05 * read;
+    mum.skel.head.rotation.x = 0.35 * read - Math.max(0, u - 0.65) * 1.2;
+    mum.skel.torso.rotation.x = -0.10 * Math.max(0, u - 0.6);
+    paperHand.position.set(0, 4.1, -3.2);
+  }
+
+  paperBig.visible = (i === 5);
   if (i === 5) {
-    paperBig.position.set(0, 3.6, 2.2);
-    paperBig.scale.setScalar(1.6);
+    paperBig.position.set(0.4, 2.1, 2.4);
+    paperBig.rotation.set(0.12, Math.PI, 0.05);
+    paperBig.scale.setScalar(1.5);
   }
 
   const P = PATHS[i];
   if (i === 6) {
     const zoom = 1 - u * 0.55;
     cam.position.set(
-      (P.from[0] + (P.to[0] - P.from[0]) * u),
-      (P.from[1] + (P.to[1] - P.from[1]) * u),
+      P.from[0] + (P.to[0] - P.from[0]) * u,
+      P.from[1] + (P.to[1] - P.from[1]) * u,
       (P.from[2] + (P.to[2] - P.from[2]) * u) * zoom
     );
   } else {
@@ -375,7 +481,8 @@ function storyAt(time){
   subtitle(STORY[i].cap, KEY_WORDS);
 }
 
-let mode = 'story', t0 = performance.now()/1000;
+let mode = 'story';
+let t0 = performance.now()/1000;
 const ui = document.getElementById('ui');
 function button(label, fn){ const b=document.createElement('button'); b.textContent=label; b.onclick=fn; ui.appendChild(b); }
 function start(){ cap(''); t0 = performance.now()/1000; controls.enabled = (mode !== 'story'); }
