@@ -1,1 +1,501 @@
-PLACEHOLDER
+<!doctype html>
+<html><head><meta charset="utf-8"><title>In This Town</title>
+<style>
+ body{margin:0;overflow:hidden;background:#7ec8e3;font-family:Arial,Helvetica,sans-serif}
+ #ui{position:fixed;left:10px;top:10px;z-index:5}
+ button{margin:2px;padding:6px 12px;font-size:13px;border:0;border-radius:4px;background:#fff;cursor:pointer}
+ #sub{position:fixed;left:8%;right:8%;bottom:9%;color:#fff;font-size:19px;line-height:1.45;
+      text-align:center;text-shadow:0 2px 6px #000;display:none;pointer-events:none;font-weight:500}
+ #sub b{color:#ffd75e;font-weight:bold}
+ #cap{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);color:#fff;font-weight:bold;font-size:44px;
+      -webkit-text-stroke:8px #000;paint-order:stroke fill;letter-spacing:1px;text-align:center;pointer-events:none}
+</style></head><body>
+<div id="ui"></div><div id="cap"></div><div id="sub"></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf2a97a);
+scene.fog = new THREE.Fog(0x9fd4ef, 28, 62);
+
+const cam = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.target.set(0,3.4,0); controls.enableDamping = true;
+cam.position.set(11,5.2,17);
+
+scene.add(new THREE.HemisphereLight(0xffd9b0, 0x5f7a35, 0.75));
+const sun = new THREE.DirectionalLight(0xffc488, 2.1);
+sun.position.set(12,18,8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+const d = 22; Object.assign(sun.shadow.camera,{left:-d,right:d,top:d,bottom:-d,near:1,far:60});
+scene.add(sun);
+
+const box = (w,h,dp,col,x=0,y=0,z=0) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,dp),
+    new THREE.MeshLambertMaterial({color:col}));
+  m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; return m;
+};
+
+// ---------- ground ----------
+const grass = new THREE.Mesh(new THREE.PlaneGeometry(140,140), new THREE.MeshLambertMaterial({color:0x6ab04c}));
+grass.rotation.x = -Math.PI/2; grass.receiveShadow = true; scene.add(grass);
+const road = box(60,0.2,9,0x53535c,0,0.1,7); scene.add(road);
+const kerb = box(60,0.3,0.5,0xbdbdbd,0,0.15,2.3); scene.add(kerb);
+for (let i=-28;i<=28;i+=7) scene.add(box(3.4,0.04,0.5,0xf0f0f0,i,0.22,7));
+
+// ---------- houses ----------
+function house(x,z,ry,body,roof,trim){
+  const g = new THREE.Group();
+  g.add(box(9,8,7,body,0,4,0));                       // 8 m tall: dwarfs the 1.5 m character
+  g.add(box(9.2,0.5,7.2,trim,0,0.25,0));              // foundation
+  const r = new THREE.Mesh(new THREE.ConeGeometry(7.4,3.4,4), new THREE.MeshLambertMaterial({color:roof}));
+  r.position.y = 9.7; r.rotation.y = Math.PI/4; r.castShadow = true; g.add(r);
+  g.add(box(1.6,3,0.25,trim,-2.6,1.5,3.55));          // door
+  g.add(box(0.16,0.16,0.3,0xf0d060,-2.6,1.6,3.7));    // handle
+  for (const wx of [0.7,2.6]) {                       // windows with frames
+    g.add(box(1.5,1.4,0.18,trim,wx,4.6,3.53));
+    g.add(box(1.2,1.1,0.2,0xbde3f5,wx,4.6,3.57));
+  }
+  g.add(box(1.5,1.4,0.18,trim,-2.6,4.6,3.53));
+  g.add(box(1.2,1.1,0.2,0xbde3f5,-2.6,4.6,3.57));
+  g.position.set(x,0,z); g.rotation.y = ry; scene.add(g); return g;
+}
+house(-13,-9,0.2,0x9fd0e8,0xb5473f,0x6d4c41);
+house(0,-13,-0.15,0xf2c9d1,0x7a4a3a,0x5d4037);
+house(14,-9,0.35,0xf5e6b0,0x4a6b8a,0x6d4c41);
+house(-26,-11,0.1,0xcfe3c8,0x8a5a3c,0x6d4c41);
+house(27,-12,-0.2,0xe8d7c3,0x7a4a3a,0x5d4037);
+
+// ---------- trees, fence, lamp, mailbox ----------
+function tree(x,z,s=1){
+  const g = new THREE.Group();
+  g.add(box(0.9,4.2,0.9,0x6d4c41,0,2.1,0));
+  const leaf = new THREE.MeshLambertMaterial({color:0x4a9a3e});
+  const a = new THREE.Mesh(new THREE.SphereGeometry(2.9,12,10), leaf);
+  a.position.set(0, 5.9, 0); a.scale.set(1.05,0.9,1.05); a.castShadow = true; g.add(a);
+  const b2 = new THREE.Mesh(new THREE.SphereGeometry(2.1,12,10), leaf);
+  b2.position.set(0.9, 7.4, 0.5); b2.castShadow = true; g.add(b2);
+  g.position.set(x,0,z); g.scale.setScalar(s); scene.add(g);
+}
+tree(-7,-5,1); tree(9,-4,0.9); tree(-20,-3,1.15); tree(22,-6,1); tree(-34,-4,0.95);
+
+const fence = new THREE.Group();
+for (let i=0;i<15;i++) fence.add(box(0.35,1.9,0.35,0x8d6e63,-21+i*3,0.95,-2.2));
+fence.add(box(44,0.3,0.3,0x8d6e63,0,1.5,-2.2));
+fence.add(box(44,0.3,0.3,0x8d6e63,0,0.8,-2.2));
+scene.add(fence);
+
+const lamp = new THREE.Group();
+lamp.add(box(0.3,6,0.3,0x2f3640,0,3,0));
+lamp.add(box(1.4,0.4,0.7,0x2f3640,0.7,6.2,0));
+lamp.position.set(6,0,4); scene.add(lamp);
+
+const mail = new THREE.Group();
+mail.add(box(0.3,1.4,0.3,0x795548,0,0.7,0));
+mail.add(box(1.0,0.8,0.7,0xd32f2f,0,1.8,0));
+mail.position.set(-5,0,4.5); scene.add(mail);
+
+
+
+// ---------- a second character (Lily), same rig, different clothes ----------
+function makePerson(colors) {
+  const mTorso = lam(colors.top), mPants = lam(colors.legs), mHead = lam(colors.skin);
+  const body = { torso: new THREE.Group(), head: new THREE.Group(),
+                 armL: new THREE.Group(), armR: new THREE.Group(),
+                 legL: new THREE.Group(), legR: new THREE.Group() };
+  body.torso.add(part(mTorso, [2.06, 2, 1.06], [0, 0, 0]));
+  body.head.position.set(0, 1.1, 0);
+  body.head.add(part(mHead, [1.2, 1.2, 1.2], [0, 0.6, 0]));
+  for (const ex of [-0.24, 0.24]) body.head.add(part(mFace, [0.15, 0.12, 0.08], [ex, 0.74, 0.6]));
+  body.head.add(part(mFace, [0.34, 0.07, 0.08], [0, 0.46, 0.6]));
+  body.head.add(part(lam(colors.hair), [1.3, 0.5, 1.3], [0, 1.35, 0]));
+  body.armL.position.set(-1.5, 0.9, 0); body.armR.position.set(1.5, 0.9, 0);
+  for (const g of [body.armL, body.armR]) { g.add(part(mTorso, [1.04, 1.55, 1.04], [0, -0.78, 0])); }
+  body.legL.position.set(-0.5, -1, 0); body.legR.position.set(0.5, -1, 0);
+  for (const g of [body.legL, body.legR]) { g.add(part(mPants, [1, 2, 1], [0, -1, 0])); }
+  body.torso.add(body.head, body.armL, body.armR, body.legL, body.legR);
+  const r = new THREE.Group();
+  r.add(body.torso);
+  r.scale.setScalar(2.5 / 5);
+  body.torso.position.set(0, 3, 0);
+  r.visible = false;
+  scene.add(r);
+  return { root: r, skel: body };
+}
+const lily = makePerson({ top: 0x8a4a9a, legs: 0x2a2a34, skin: 0xf0c9a0, hair: 0x3a2418 });
+const mum  = makePerson({ top: 0x5a6a7a, legs: 0x3a3a44, skin: 0xe8bd96, hair: 0x6a4a30 });
+
+// ---------- story sets ----------
+// A school corridor: long hall, doors, lockers, strip lights.
+const school = new THREE.Group();
+school.position.set(0, 0, -40);
+school.visible = false;
+scene.add(school);
+school.add(box(26, 0.2, 8, 0xbfb8a8, 0, 0.1, 0));            // floor
+school.add(box(26, 6, 0.3, 0xa8b6a0, 0, 3, -4));            // back wall
+school.add(box(26, 6, 0.3, 0xa8b6a0, 0, 3, 4));             // front wall
+for (let i=-11;i<=11;i+=3.6) {
+  school.add(box(1.5, 3.4, 0.2, 0x6a5a48, i, 1.7, -3.8));    // classroom doors
+  const lamp = box(3.2, 0.16, 0.5, 0xf6f2dc, i+1.8, 5.4, 0);
+  school.add(lamp);
+}
+for (let i=-10;i<=10;i+=1.5) school.add(box(0.7, 1.5, 0.5, 0x4a5a6a, i, 1.9, 3.6));  // lockers
+
+// A bedroom: bed, table, window, a phone on the table.
+const bedroom = new THREE.Group();
+bedroom.position.set(40, 0, 0);
+bedroom.visible = false;
+scene.add(bedroom);
+bedroom.add(box(10, 0.2, 10, 0x8a7a68, 0, 0.1, 0));
+bedroom.add(box(10, 6, 0.3, 0x9a8f7a, 0, 3, -5));
+bedroom.add(box(3.4, 1.6, 6, 0xb8a48a, -3, 0.9, 0));         // bed base
+bedroom.add(box(3.4, 0.5, 6, 0xe8e0d0, -3, 1.9, 0));         // mattress
+bedroom.add(box(1.4, 0.16, 1.4, 0xd8ddd8, 1, 1.6, 0));       // table
+bedroom.add(box(0.5, 0.1, 0.9, 0x222228, 1, 1.72, 0));       // phone
+const bphone = box(0.44, 0.02, 0.8, 0x9fd8ff, 1, 1.79, 0);   // lit screen
+bedroom.add(bphone);
+
+// A kitchen: counter, table, the paper.
+const kitchen = new THREE.Group();
+kitchen.position.set(-40, 0, 0);
+kitchen.visible = false;
+scene.add(kitchen);
+kitchen.add(box(10, 0.2, 10, 0xb0a89a, 0, 0.1, 0));
+kitchen.add(box(10, 6, 0.3, 0xc8c0ae, 0, 3, -5));
+kitchen.add(box(8, 2.2, 1.4, 0xd8cdb8, 0, 1.1, -3.8));
+kitchen.add(box(1.6, 0.35, 8, 0xd8cdb8, 0, 1.6, -4));       // worktop
+const paper = box(0.6, 0.02, 0.8, 0xf6f4ee, 0, 1.8, -3.6);
+kitchen.add(paper);
+
+// a flat piece of paper to hold up close in scene 6
+const paperBig = box(0.5, 0.7, 0.02, 0xf6f4ee, 0, 0, 0);
+paperBig.visible = false;
+scene.add(paperBig);
+
+// ---------- character ----------
+// Blocky Roblox avatar: black suit, white shirt, dark tie, black flat cap,
+// dark trousers, blue accent on the cap. No face under the cap.
+// Each joint is a Group at its pivot; the mesh sits offset inside it.
+// R6 is 5 studs tall; the scale makes those 5 studs 2.5 m.
+const SUIT = 0x1b1b1f, SHIRT = 0xf0f0f0, TIE = 0x2b2b30,
+      CAP = 0x121216, TROUSER = 0x22222a, BLUE = 0x2f6fd0;
+
+function part(mat, size, offset) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), mat);
+  m.position.set(offset[0], offset[1], offset[2]);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+const lam = c => new THREE.MeshLambertMaterial({color:c});
+const mSuit = lam(SUIT), mShirt = lam(SHIRT), mTie = lam(TIE),
+      mCap = lam(CAP), mTrousers = lam(TROUSER), mBlue = lam(BLUE);
+const mFace = new THREE.MeshBasicMaterial({color:0x111114});
+
+const skel = { torso: new THREE.Group(), head: new THREE.Group(),
+               armL: new THREE.Group(), armR: new THREE.Group(),
+               legL: new THREE.Group(), legR: new THREE.Group() };
+
+// jacket, a shade wider than the chest so it reads as a layer
+skel.torso.add(part(mSuit, [2.06, 2, 1.06], [0, 0, 0]));
+// shirt showing through the open jacket front
+skel.torso.add(part(mShirt, [0.66, 1.5, 0.08], [0, -0.15, 0.53]));
+// tie down the middle of the shirt
+skel.torso.add(part(mTie, [0.2, 1.1, 0.06], [0, -0.05, 0.57]));
+
+// head: pivot at the neck, mesh above it
+skel.head.position.set(0, 1.1, 0);
+skel.head.add(part(mSuit, [1.2, 1.2, 1.2], [0, 0.6, 0]));
+// smiling face on the front of the head
+for (const ex of [-0.24, 0.24]) {
+  skel.head.add(part(mFace, [0.15, 0.2, 0.08], [ex, 0.72, 0.6]));      // eyes
+}
+// smile: a wide bar with the two ends turned up
+const smileBar = part(mFace, [0.44, 0.09, 0.08], [0, 0.42, 0.6]);
+skel.head.add(smileBar);
+for (const ex of [-0.24, 0.24]) {
+  const corner = part(mFace, [0.09, 0.14, 0.08], [ex, 0.48, 0.6]);
+  skel.head.add(corner);
+}
+const capTop = part(mCap, [1.3, 0.28, 1.3], [0, 1.3, 0.02]);
+capTop.rotation.x = -0.1;
+skel.head.add(capTop);
+const brim = part(mCap, [1.26, 0.1, 0.5], [0, 1.17, 0.73]);
+brim.rotation.x = -0.14;
+skel.head.add(brim);
+skel.head.add(part(mBlue, [0.34, 0.12, 0.34], [0, 1.46, -0.08]));
+
+// arms: pivot at the shoulder, sleeve hangs below it
+skel.armL.position.set(-1.5, 0.9, 0);
+skel.armR.position.set( 1.5, 0.9, 0);
+for (const g of [skel.armL, skel.armR]) {
+  g.add(part(mSuit, [1.04, 1.55, 1.04], [0, -0.78, 0]));
+  g.add(part(mSuit, [0.96, 0.45, 0.96], [0, -1.78, 0]));
+}
+
+// legs: pivot at the hip, trouser leg hangs below it
+skel.legL.position.set(-0.5, -1, 0);
+skel.legR.position.set( 0.5, -1, 0);
+for (const g of [skel.legL, skel.legR]) {
+  g.add(part(mTrousers, [1, 2, 1], [0, -1, 0]));
+}
+
+skel.torso.add(skel.head, skel.armL, skel.armR, skel.legL, skel.legR);
+
+const root = new THREE.Group(); scene.add(root);
+root.add(skel.torso);
+// R6 is 5 studs tall, so one stud is 1/5 of his height. He is 1.5 m, a real person's height.
+root.scale.setScalar(2.5 / 5);
+skel.torso.add(skel.head, skel.armL, skel.armR, skel.legL, skel.legR);
+for (const x of [-0.25,0.25]) {
+  const e = new THREE.Mesh(new THREE.BoxGeometry(0.16,0.22,0.06), new THREE.MeshBasicMaterial({color:0}));
+  e.position.set(x,0.75,0.61); skel.head.add(e);
+}
+
+// The Blender export has no armature, so its parts cannot be animated from here
+// reliably. Build the character in code instead: every pivot is set explicitly.
+// ---------- the 4-second sample ----------
+const LOOP = 4;
+const cam0 = new THREE.Vector3(10,4.4,15.5), cam1 = new THREE.Vector3(7.5,3.6,12);
+const look0 = new THREE.Vector3(0,3.2,0), look1 = new THREE.Vector3(2.2,3.6,0);
+const rest = { ax:0, az:0, lx:0, lz:0, rz:0, hy:0 };
+
+function poseBack(){
+  root.position.set(0,0,0); root.rotation.set(0,0,0); skel.torso.position.y = 3;
+  skel.torso.rotation.set(0,0,0); skel.head.rotation.set(0,0,0);
+  skel.armL.rotation.set(0,0,0); skel.armR.rotation.set(0,0,0);
+  skel.legL.rotation.set(0,0,0); skel.legR.rotation.set(0,0,0);
+}
+
+function sample(t){
+  if (t < 1.5) {                                  // 0.0 - 1.5  stand and wave
+    skel.armR.rotation.z = Math.PI*0.82 + Math.sin(t*14)*0.32;
+    skel.head.rotation.z = Math.sin(t*7)*0.06;
+    skel.torso.position.y = 3 + Math.sin(t*3)*0.03;
+    cap('');
+  } else if (t < 2.9) {                           // 1.5 - 2.9  walk right
+    const u = (t-1.5)/1.4, s = Math.sin(t*11)*0.75;
+    root.rotation.y = u*0.5;
+    root.position.x = u*4.2;
+    skel.armL.rotation.x =  s; skel.armR.rotation.x = -s;
+    skel.legL.rotation.x = -s; skel.legR.rotation.x =  s;
+    skel.torso.position.y = 3 + Math.abs(Math.cos(t*11))*0.09;
+    cap('');
+  } else if (t < 3.35) {                          // 2.9 - 3.35  crouch
+    const u = (t-2.9)/0.45;
+    root.rotation.y = 0.5; root.position.x = 4.2;
+    skel.torso.position.y = 3 - u*0.45;
+    skel.armL.rotation.x = -u*1.3; skel.armR.rotation.x = -u*1.3;
+    skel.legL.rotation.x = u*0.7; skel.legR.rotation.x = u*0.7;
+    cap('');
+  } else {                                        // 3.35 - 4.0  jump + caption
+    const k = (t-3.35)/0.65, h = Math.sin(k*Math.PI)*2.6;
+    root.rotation.y = 0.5; root.position.x = 4.2;
+    skel.torso.position.y = 3 - 0.45 + h;
+    skel.armL.rotation.z =  Math.PI*0.85*Math.sin(k*Math.PI);
+    skel.armR.rotation.z = -Math.PI*0.85*Math.sin(k*Math.PI);
+    skel.armL.rotation.x = skel.armR.rotation.x = -0.3;
+    skel.legL.rotation.x = -0.5*Math.sin(k*Math.PI);
+    skel.legR.rotation.x =  0.5*Math.sin(k*Math.PI);
+    cap('IN THIS TOWN!');
+  }
+}
+document.getElementById('cap').style.opacity = '0';
+const capEl = document.getElementById('cap');
+function cap(s){ capEl.textContent = s; capEl.style.opacity = s ? '1' : '0'; }
+
+// ---------- modes ----------
+const modes = { sample:null, idle:0, walk:0, run:0, jump:0, wave:0, dance:0 };
+
+// ---------- the 60-second story ----------
+// Shot list from the script. Each entry: start time, duration, set, who is on
+// screen, camera path, and the narration line shown as a subtitle.
+const SETS = ['town','school','bedroom','kitchen'];
+function showSet(name){
+  for (const k of SETS) scene.getObjectByName(k + 'Set').visible = (k === name);
+  school.visible = (name === 'school');
+  bedroom.visible = (name === 'bedroom');
+  kitchen.visible = (name === 'kitchen');
+}
+
+const STORY = [
+  { d:  8, who:'none',  cap:'In this town, everyone knew everyone. Or at least, that\u2019s what they thought.' },
+  { d:  8, who:'amelia',cap:'There was a girl named Amelia. She was quiet, kept to herself, and never got involved in anyone else\u2019s business.' },
+  { d:  8, who:'none',  cap:'But one Monday morning, Amelia didn\u2019t show up to school. At first, nobody thought much of it. Until her best friend, Lily, received a message from her.' },
+  { d:  9, who:'none',  cap:'Lily was confused. She called Amelia, but her phone was switched off.' },
+  { d:  9, who:'none',  cap:'The next day, Amelia\u2019s locker was found open, with a folded piece of paper inside.' },
+  { d:  7, who:'none',  cap:'It had only four words written on it. Ask your own mother.' },
+  { d: 11, who:'lilyMum',cap:'Lily went home and showed her mum. But the second her mum read those words, her face went completely pale. Because she knew exactly what had happened. And she\u2019d been keeping the secret for fifteen years.' }
+];
+const STORY_LEN = 60;
+
+// camera path per scene: [from, to, look]
+const PATHS = [
+  { set:'town',    from:[14,9,26],   to:[4,6,16],    look:[0,2.5,0] },   // foggy town, descending
+  { set:'school',  from:[8,3.4,30],  to:[3,3.2,22],  look:[0,2.6,24] },  // corridor, Amelia alone
+  { set:'bedroom', from:[6,3.6,8],   to:[4,3.0,5],   look:[3,2.2,0] },   // empty room, phone lit
+  { set:'bedroom', from:[3,2.4,4],   to:[2.4,2.2,2.6],look:[2,2.2,0] },  // phone close-up
+  { set:'school',  from:[2,2.6,24],  to:[1,2.4,22],  look:[0,1.8,22] },  // locker opening
+  { set:'school',  from:[1,2.2,21.5],to:[0.6,2.0,21],look:[0,1.9,21.5]}, // paper close-up
+  { set:'kitchen', from:[7,4.2,9],   to:[4,3.0,5],   look:[0,2.4,0] }    // Lily and mum, push to the face
+];
+
+// scene start times, worked out from the durations
+const STORY_START = [];
+{ let acc = 0; for (const s of STORY) { STORY_START.push(acc); acc += s.d; } }
+
+// subtitle highlighting: the words worth emphasising
+const KEY_WORDS = ['Amelia','Lily','message','switched off','locker','four words',
+                   'Ask your own mother','pale','secret','fifteen years'];
+
+function sceneIndexAt(time){
+  let i = 0;
+  for (let k = 0; k < STORY.length; k++) if (time >= STORY_START[k]) i = k;
+  return i;
+}
+
+function storyAt(time){
+  const i = sceneIndexAt(time);
+  const start = STORY_START[i];
+  const dur = STORY[i].d;
+  const u = Math.min((time - start) / dur, 1);
+
+  const set = PATHS[i].set;
+  school.visible = (set === 'school');
+  bedroom.visible = (set === 'bedroom');
+  kitchen.visible = (set === 'kitchen');
+
+  // who is on screen, and how they stand
+  const who = STORY[i].who;
+  root.visible     = (who === 'amelia' || who === 'lily' || i === 1 || i === 2);
+  lily.root.visible = (who === 'lilyMum' || i === 3);
+  mum.root.visible  = (who === 'lilyMum');
+
+  for (const r of [root, lily.root, mum.root]) {
+    r.position.set(0,0,0); r.rotation.set(0,0,0);
+  }
+  for (const sk of [skel, lily.skel, mum.skel]) {
+    sk.torso.position.set(0,3,0); sk.torso.rotation.set(0,0,0);
+    sk.head.rotation.set(0,0,0);
+    sk.armL.rotation.set(0,0,0); sk.armR.rotation.set(0,0,0);
+    sk.legL.rotation.set(0,0,0); sk.legR.rotation.set(0,0,0);
+  }
+
+  if (i === 1) {                                  // Amelia walking the corridor
+    root.position.x = -6 + u * 7;
+    root.rotation.y = Math.PI * 0.6;
+    loopAnim('walk', time);
+  } else if (i === 2) {                           // Amelia standing, then gone
+    root.position.x = 0; root.rotation.y = 0;
+    loopAnim('idle', time);
+  } else if (i === 6) {                           // Lily shows mum the paper
+    lily.root.position.x = -1.6; lily.root.rotation.y = 0.5;
+    mum.root.position.x  =  1.6; mum.root.rotation.y = -0.5;
+    loopAnim('idle', time);
+    loopAnim2(mum.skel, time);
+    // her arms come up to hold the paper as the shot runs
+    lily.skel.armR.rotation.x = -1.1;
+    lily.skel.armL.rotation.x = -1.1;
+  }
+
+  // paper close-up in scene 6, held in frame
+  paperBig.visible = (i === 5);
+  if (i === 5) {
+    paperBig.position.set(0, 2.0, 22.2);
+    paperBig.rotation.y = Math.PI;
+    paperBig.scale.setScalar(1.4);
+  }
+
+  // camera
+  const P = PATHS[i];
+  cam.position.set(
+    P.from[0] + (P.to[0] - P.from[0]) * u,
+    P.from[1] + (P.to[1] - P.from[1]) * u,
+    P.from[2] + (P.to[2] - P.from[2]) * u
+  );
+  // final scene: a slow zoom into the mother's face
+  if (i === 6) {
+    const zoom = 1 - u * 0.55;
+    cam.position.x = P.from[0] + (P.to[0] - P.from[0]) * u;
+    cam.position.y = P.from[1] + (P.to[1] - P.from[1]) * u;
+    cam.position.z = (P.from[2] + (P.to[2] - P.from[2]) * u) * zoom;
+  }
+  controls.target.set(P.look[0], P.look[1], P.look[2]);
+  cam.lookAt(controls.target);
+
+  // the last second fades to black for the TO BE CONTINUED card
+  const remaining = STORY_LEN - time;
+  if (remaining < 1.0) {
+    const f = Math.max(0, remaining);
+    renderer.domElement.style.filter = 'brightness(' + f.toFixed(2) + ')';
+    cap('TO BE CONTINUED...');
+  } else {
+    renderer.domElement.style.filter = '';
+    cap('');
+  }
+
+  subtitle(STORY[i].cap, KEY_WORDS);
+}
+
+// the mother just stands and trembles in the last shot
+function loopAnim2(sk, t){
+  sk.torso.position.y = 3 + Math.sin(t*2.2)*0.05;
+  sk.armL.rotation.z = 0.08 + Math.sin(t*1.7)*0.03;
+  sk.armR.rotation.z = -sk.armL.rotation.z;
+}
+
+// subtitle with the important words highlighted
+const subEl = document.getElementById('sub');
+function subtitle(text, keys){
+  if (!text) { subEl.style.display = 'none'; return; }
+  subEl.style.display = 'block';
+  let html = text.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  for (const k of keys) {
+    html = html.split(k).join('<b>' + k + '</b>');
+  }
+  subEl.innerHTML = html;
+}
+
+let mode = 'story', t0 = 0;
+const ui = document.getElementById('ui');
+function button(label, fn){ const b=document.createElement('button'); b.textContent=label; b.onclick=fn; ui.appendChild(b); }
+button('story (60s)', ()=>{ mode='story'; start(); });
+button('sample (4s)', ()=>{ mode='sample'; start(); });
+for (const n of ['idle','walk','run','jump','wave','dance']) button(n, ()=>{ mode=n; start(); });
+
+function start(){ poseBack(); cap(''); t0 = performance.now()/1000; controls.enabled = (mode !== 'sample' && mode !== 'story'); }
+start();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const t = performance.now()/1000 - t0;
+  poseBack();
+  if (mode === 'story') {
+    storyAt(Math.min(t, STORY_LEN * 0.9999));
+    if (t > STORY_LEN) { mode = 'idle'; t0 = performance.now()/1000; }
+  } else if (mode === 'sample') {
+    const u = Math.min(t/LOOP, 1);
+    sample(Math.min(t, LOOP*0.9999));
+    cam.position.lerpVectors(cam0, cam1, u);
+    controls.target.lerpVectors(look0, look1, u);
+    cam.lookAt(controls.target);
+    if (t > LOOP) { mode = 'idle'; t0 = performance.now()/1000; }
+  } else {
+    cam.updateProjectionMatrix();
+    loopAnim(mode, t);
+  }
+  if (mode !== 'sample' && mode !== 'story') controls.update();
+  renderer.render(scene, cam);
+});
+addEventListener('resize',()=>{ cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+</script></body></html>
