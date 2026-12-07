@@ -97,7 +97,7 @@ mail.position.set(-5,0,4.5); scene.add(mail);
 
 // ---------- character ----------
 // Blocky Roblox avatar: black suit, white shirt, dark tie, black flat cap,
-// dark trousers, blue accent on the cap. No face under the cap.
+// dark trousers, blue accent on the cap, smiling face.
 // Each joint is a Group at its pivot; the mesh sits offset inside it.
 // R6 is 5 studs tall; the scale makes those 5 studs 2.5 m.
 const SUIT = 0x1b1b1f, SHIRT = 0xf0f0f0, TIE = 0x2b2b30,
@@ -112,6 +112,7 @@ function part(mat, size, offset) {
 const lam = c => new THREE.MeshLambertMaterial({color:c});
 const mSuit = lam(SUIT), mShirt = lam(SHIRT), mTie = lam(TIE),
       mCap = lam(CAP), mTrousers = lam(TROUSER), mBlue = lam(BLUE);
+const mFace = new THREE.MeshBasicMaterial({color:0x111114});
 
 const skel = { torso: new THREE.Group(), head: new THREE.Group(),
                armL: new THREE.Group(), armR: new THREE.Group(),
@@ -124,9 +125,19 @@ skel.torso.add(part(mShirt, [0.66, 1.5, 0.08], [0, -0.15, 0.53]));
 // tie down the middle of the shirt
 skel.torso.add(part(mTie, [0.2, 1.1, 0.06], [0, -0.05, 0.57]));
 
-// head: pivot at the neck, mesh above it, no face
+// head: pivot at the neck, mesh above it
 skel.head.position.set(0, 1.1, 0);
 skel.head.add(part(mSuit, [1.2, 1.2, 1.2], [0, 0.6, 0]));
+// smiling face on the front of the head
+for (const ex of [-0.24, 0.24]) {
+  skel.head.add(part(mFace, [0.15, 0.2, 0.08], [ex, 0.72, 0.6]));
+}
+const smileBar = part(mFace, [0.44, 0.09, 0.08], [0, 0.42, 0.6]);
+skel.head.add(smileBar);
+for (const ex of [-0.24, 0.24]) {
+  const corner = part(mFace, [0.09, 0.14, 0.08], [ex, 0.48, 0.6]);
+  skel.head.add(corner);
+}
 const capTop = part(mCap, [1.3, 0.28, 1.3], [0, 1.3, 0.02]);
 capTop.rotation.x = -0.1;
 skel.head.add(capTop);
