@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>In This Town</title>
 <style>
- body{margin:0;overflow:hidden;background:#7ec8e3;font-family:Arial,Helvetica,sans-serif}
+ body{margin:0;overflow:hidden;background:#f2a97a;font-family:Arial,Helvetica,sans-serif}
  #ui{position:fixed;left:10px;top:10px;z-index:5}
  button{margin:2px;padding:6px 12px;font-size:13px;border:0;border-radius:4px;background:#fff;cursor:pointer}
  #sub{position:fixed;left:8%;right:8%;bottom:9%;color:#fff;font-size:19px;line-height:1.45;
@@ -341,7 +341,7 @@ const STORY_LEN = 60;
 
 // camera path per scene: [from, to, look]
 const PATHS = [
-  { set:'town',    from:[14,9,26],   to:[4,6,16],    look:[0,2.5,0] },   // foggy town, descending
+  { set:'town',    from:[11,4.5,19], to:[7,3.2,14],  look:[0,2.6,2] },   // foggy town, descending
   { set:'school',  from:[8,3.4,30],  to:[3,3.2,22],  look:[0,2.6,24] },  // corridor, Amelia alone
   { set:'bedroom', from:[6,3.6,8],   to:[4,3.0,5],   look:[3,2.2,0] },   // empty room, phone lit
   { set:'bedroom', from:[3,2.4,4],   to:[2.4,2.2,2.6],look:[2,2.2,0] },  // phone close-up
