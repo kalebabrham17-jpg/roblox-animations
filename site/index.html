@@ -96,10 +96,9 @@ mail.add(box(1.0,0.8,0.7,0xd32f2f,0,1.8,0));
 mail.position.set(-5,0,4.5); scene.add(mail);
 
 // ---------- character ----------
-// Built entirely in code. Each joint is a Group whose origin sits at the
-// pivot; the mesh inside is offset so the limb hangs from that pivot.
-// R6 proportions in stud units, then scaled to about 2.6 m tall.
-const SKIN = 0xf2cd4a, SHIRT = 0x1e88e5, PANTS = 0x35507a, HAIR = 0x3a2a1c;
+// Built in code: each joint is a Group at the pivot, mesh offset inside it.
+// R6 is 5 studs tall. The scale makes those 5 studs 1.5 m, a real person's height.
+const SKIN = 0xf2cd4a, SHIRT = 0x1e88e5, PANTS = 0x35507a;
 
 function part(mat, size, offset) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), mat);
@@ -108,52 +107,41 @@ function part(mat, size, offset) {
   return m;
 }
 const lam = c => new THREE.MeshLambertMaterial({color:c});
-const mSkin = lam(SKIN), mShirt = lam(SHIRT), mPants = lam(PANTS), mHair = lam(HAIR);
+const mSkin = lam(SKIN), mShirt = lam(SHIRT), mPants = lam(PANTS);
 const mEye = new THREE.MeshBasicMaterial({color:0x101010});
 
 const skel = { torso: new THREE.Group(), head: new THREE.Group(),
                armL: new THREE.Group(), armR: new THREE.Group(),
                legL: new THREE.Group(), legR: new THREE.Group() };
 
-// torso: its own centre is the pivot
 skel.torso.add(part(mShirt, [2, 2, 1], [0, 0, 0]));
 
-// head: pivot at the neck, mesh sits above it
 skel.head.position.set(0, 1.1, 0);
 skel.head.add(part(mSkin, [1.2, 1.2, 1.2], [0, 0.6, 0]));
-skel.head.add(part(mHair, [1.26, 0.22, 1.26], [0, 1.26, 0]));
-skel.head.add(part(mHair, [1.26, 0.34, 0.16], [0, 1.05, -0.6]));
 for (const ex of [-0.26, 0.26]) {
   skel.head.add(part(mEye, [0.16, 0.22, 0.1], [ex, 0.72, 0.61]));
 }
 
-// arms: pivot at the shoulder, mesh hangs below it
 skel.armL.position.set(-1.5, 0.9, 0);
 skel.armR.position.set( 1.5, 0.9, 0);
-for (const g of [skel.armL, skel.armR]) {
-  g.add(part(mSkin, [1, 2, 1], [0, -1, 0]));
-}
+for (const g of [skel.armL, skel.armR]) g.add(part(mSkin, [1, 2, 1], [0, -1, 0]));
 
-// legs: pivot at the hip, mesh hangs below it
 skel.legL.position.set(-0.5, -1, 0);
 skel.legR.position.set( 0.5, -1, 0);
-for (const g of [skel.legL, skel.legR]) {
-  g.add(part(mPants, [1, 2, 1], [0, -1, 0]));
-}
+for (const g of [skel.legL, skel.legR]) g.add(part(mPants, [1, 2, 1], [0, -1, 0]));
 
 skel.torso.add(skel.head, skel.armL, skel.armR, skel.legL, skel.legR);
 
 const root = new THREE.Group();
 root.add(skel.torso);
-// torso centre sits 3 studs above the floor, and the whole body is scaled up
+root.scale.setScalar(1.5 / 5);
 skel.torso.position.set(0, 3, 0);
-root.scale.setScalar(1.3);
 scene.add(root);
 
 // ---------- the 4-second sample ----------
 const LOOP = 4;
-const cam0 = new THREE.Vector3(10,4.6,15), cam1 = new THREE.Vector3(8,3.8,12);
-const look0 = new THREE.Vector3(0,3.4,0), look1 = new THREE.Vector3(1.8,3.6,0);
+const cam0 = new THREE.Vector3(6.5,3.2,9), cam1 = new THREE.Vector3(5,2.8,7);
+const look0 = new THREE.Vector3(0,1.8,0), look1 = new THREE.Vector3(1.2,1.9,0);
 
 function poseBack(){
   root.position.set(0,0,0); root.rotation.set(0,0,0);
@@ -168,27 +156,27 @@ capEl.style.opacity = '0';
 function cap(s){ capEl.textContent = s; capEl.style.opacity = s ? '1' : '0'; }
 
 function sample(t){
-  if (t < 1.5) {                                  // stand and wave
+  if (t < 1.5) {
     skel.armR.rotation.z = Math.PI*0.82 + Math.sin(t*14)*0.32;
     skel.head.rotation.z = Math.sin(t*7)*0.06;
     cap('');
-  } else if (t < 2.9) {                           // walk right
+  } else if (t < 2.9) {
     const u = (t-1.5)/1.4, s = Math.sin(t*11)*0.75;
     root.rotation.y = u*0.5;
-    root.position.x = u*4.2;
+    root.position.x = u*2.6;
     skel.armL.rotation.x =  s; skel.armR.rotation.x = -s;
     skel.legL.rotation.x = -s; skel.legR.rotation.x =  s;
     cap('');
-  } else if (t < 3.35) {                          // crouch
+  } else if (t < 3.35) {
     const u = (t-2.9)/0.45;
-    root.rotation.y = 0.5; root.position.x = 4.2;
+    root.rotation.y = 0.5; root.position.x = 2.6;
     skel.torso.position.y = 3 - u*0.5;
     skel.armL.rotation.x = -u*1.3; skel.armR.rotation.x = -u*1.3;
     skel.legL.rotation.x = u*0.7; skel.legR.rotation.x = u*0.7;
     cap('');
-  } else {                                        // jump + caption
+  } else {
     const k = (t-3.35)/0.65, h = Math.sin(k*Math.PI)*2.6;
-    root.rotation.y = 0.5; root.position.x = 4.2;
+    root.rotation.y = 0.5; root.position.x = 2.6;
     skel.torso.position.y = 3 - 0.5 + h;
     skel.armL.rotation.z =  Math.PI*0.85*Math.sin(k*Math.PI);
     skel.armR.rotation.z = -Math.PI*0.85*Math.sin(k*Math.PI);
@@ -199,7 +187,6 @@ function sample(t){
   }
 }
 
-// ---------- looping animations ----------
 function loopAnim(name, t){
   if (name==='idle'){ skel.torso.position.y=3+Math.sin(t*2)*0.06; skel.armL.rotation.z=0.06+Math.sin(t*2)*0.04; skel.armR.rotation.z=-skel.armL.rotation.z; }
   if (name==='walk'){ const s=Math.sin(t*6)*0.8; skel.armL.rotation.x=s; skel.armR.rotation.x=-s; skel.legL.rotation.x=-s; skel.legR.rotation.x=s; skel.torso.position.y=3+Math.abs(Math.cos(t*6))*0.12; root.position.x=(t*1.1)%8-4; }
