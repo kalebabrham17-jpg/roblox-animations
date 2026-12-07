@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Roblox-style character</title>
+<style>body{margin:0;overflow:hidden;font-family:sans-serif}#ui{position:fixed;top:10px;left:10px}button{margin:2px;padding:6px 10px}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="ui"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x87ceeb);
+const cam = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 100); cam.position.set(4,3,6);
+const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; document.body.appendChild(renderer.domElement);
+new OrbitControls(cam, renderer.domElement).target.set(0,2,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x556677,1.1));
+const sun = new THREE.DirectionalLight(0xffffff,1.5); sun.position.set(5,10,5); sun.castShadow = true; scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40,40), new THREE.MeshStandardMaterial({color:0x4caf50}));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+
+// ---- R6-style rig: pivots at joints so limbs rotate naturally ----
+function part(w,h,d,color,pivotY=0){
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color}));
+  m.position.y = pivotY; m.castShadow = true; g.add(m); return g;
+}
+const skin=0xf5cd2f, shirt=0x1e88e5, pants=0x2e7d32;
+const root = new THREE.Group(); scene.add(root);
+let torso = part(2,2,1,shirt); torso.position.y = 3; root.add(torso);
+let head = part(1.2,1.2,1.2,skin,0.6); head.position.y = 1; torso.add(head);
+let armL = part(1,2,1,skin,-0.9); armL.position.set(-1.5,0.9,0); torso.add(armL);
+let armR = part(1,2,1,skin,-0.9); armR.position.set( 1.5,0.9,0); torso.add(armR);
+let legL = part(1,2,1,pants,-1); legL.position.set(-0.5,-1,0); torso.add(legL);
+let legR = part(1,2,1,pants,-1); legR.position.set( 0.5,-1,0); torso.add(legR);
+// face
+const eyeM = new THREE.MeshBasicMaterial({color:0x000000});
+for (const x of [-0.25,0.25]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.15,0.2,0.05), eyeM); e.position.set(x,0.7,0.61); head.add(e); }
+
+// ---- Animations: each is a function (t) that sets joint rotations ----
+const reset = () => { for (const p of [armL,armR,legL,legR,head]) p.rotation.set(0,0,0); torso.position.y=3; torso.rotation.set(0,0,0); root.position.set(0,0,0); root.rotation.set(0,0,0); };
+const anims = {
+  idle(t){ torso.position.y = 3+Math.sin(t*2)*0.04; armL.rotation.z = 0.05+Math.sin(t*2)*0.03; armR.rotation.z = -armL.rotation.z; },
+  walk(t){ const s=Math.sin(t*6)*0.8; armL.rotation.x=s; armR.rotation.x=-s; legL.rotation.x=-s; legR.rotation.x=s; torso.position.y=3+Math.abs(Math.cos(t*6))*0.1; },
+  run(t){ const s=Math.sin(t*12)*1.2; armL.rotation.x=s; armR.rotation.x=-s; legL.rotation.x=-s; legR.rotation.x=s; torso.rotation.x=0.2; torso.position.y=3+Math.abs(Math.cos(t*12))*0.2; },
+  jump(t){ const k=(t%1.2)/1.2, y=Math.sin(k*Math.PI)*2.5; torso.position.y=3+y; armL.rotation.z= Math.PI*0.8*Math.sin(k*Math.PI); armR.rotation.z=-armL.rotation.z; legL.rotation.x=-0.4*Math.sin(k*Math.PI); legR.rotation.x=0.4*Math.sin(k*Math.PI); },
+  wave(t){ armR.rotation.z = -Math.PI*0.85 + Math.sin(t*10)*0.3; head.rotation.y = Math.sin(t*2)*0.15; },
+  dance(t){ torso.rotation.y=Math.sin(t*5)*0.5; armL.rotation.z=Math.PI*0.7+Math.sin(t*10)*0.3; armR.rotation.z=-Math.PI*0.7-Math.sin(t*10)*0.3; torso.position.y=3+Math.abs(Math.sin(t*5))*0.3; legL.rotation.z=Math.sin(t*5)*0.2; legR.rotation.z=Math.sin(t*5)*0.2; }
+};
+let current='idle';
+const ui = document.getElementById('ui');
+for (const name of Object.keys(anims)) { const b=document.createElement('button'); b.textContent=name; b.onclick=()=>{current=name}; ui.appendChild(b); }
+
+// Load the Blender-built model and drive its named nodes instead of the fallback blocks.
+new GLTFLoader().load('character.glb', g => {
+  const n = k => g.scene.getObjectByName(k);
+  if (!n('Torso')) return;
+  root.clear(); root.add(g.scene);
+  g.scene.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  torso = n('Torso'); head = n('Head'); armL = n('ArmL'); armR = n('ArmR'); legL = n('LegL'); legR = n('LegR');
+  document.title += ' (Blender model)';
+}, undefined, () => console.log('character.glb not found - using built-in blocks'));
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(()=>{ reset(); anims[current](clock.getElapsedTime()); renderer.render(scene,cam); });
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script></body></html>
