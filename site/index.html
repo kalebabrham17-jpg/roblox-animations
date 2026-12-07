@@ -177,8 +177,7 @@ function cap(s){ capEl.textContent = s; capEl.style.opacity = s ? '1' : '0'; }
 
 function loopAnim(name, t){
   if (name==='idle'){ skel.torso.position.y=3+Math.sin(t*2)*0.06; skel.armL.rotation.z=0.06+Math.sin(t*2)*0.04; skel.armR.rotation.z=-skel.armL.rotation.z; }
-  // Walk: a real gait. Opposed legs, arms swinging from the shoulder,
-  // hips rising twice per stride and a slight torso counter-twist.
+  // Walk: opposed legs, arms counter-swinging, hips rising twice per stride.
   if (name==='walk'){
     const w = t*5.2, swing = Math.sin(w);
     skel.legL.rotation.x =  swing*0.55;
@@ -221,11 +220,14 @@ const STORY_LEN = 30;
 const SHOTS = [
   { from: [12, 5.5, 18], to: [9, 4.6, 14],  look: [0, 2.6, 0] },
   { from: [9, 4.6, 14],  to: [6.5, 4, 10],  look: [0, 3.0, 0] },
-  { from: [6, 3.2, 9],   to: [4, 3.0, 5],   look: [3, 2.6, 0] },
-  { from: [4, 3.0, 7],   to: [3.4, 2.8, 5], look: [3, 2.6, 0] },
-  { from: [5, 3.4, 8],   to: [2, 3.2, 6],   look: [4, 2.6, 0] },
-  { from: [4, 2.6, 7],   to: [3, 4.0, 5],   look: [5, 4.5, 0] }
+  { from: [2, 3.4, 9],   to: [-2, 3.2, 6],  look: [2, 2.6, 0] },
+  { from: [3, 3.2, 8],   to: [2.6, 3.0, 6], look: [4, 2.8, 0] },
+  { from: [4, 3.4, 9],   to: [6, 3.2, 7],   look: [6, 2.6, 0] },
+  { from: [5, 2.6, 8],   to: [6, 4.2, 6],   look: [8, 4.0, 0] }
 ];
+
+// He travels along +X, so a quarter turn right points his front along his path.
+const FACE_X = Math.PI / 2;
 
 function storyAt(time){
   let shot = 0;
@@ -235,11 +237,23 @@ function storyAt(time){
   const u = Math.min((time - a.t) / (end - a.t), 1);
   cap(a.cap);
 
-  if (shot === 2) { root.position.x = 1 + u*2; root.rotation.y = 0.5; }
-  else if (shot === 3) { root.position.x = 3; root.rotation.y = 0.5; }
-  else if (shot === 4) { root.position.x = 3 + u*3; root.rotation.y = 0.5; }
-  else if (shot === 5) { root.position.x = 6; root.rotation.y = 0.5; }
-  else { root.position.x = 0; root.rotation.y = shot === 1 ? 0.3*u : 0; }
+  if (shot === 1) {                       // turns part-way to the lamp
+    root.position.x = 0; root.rotation.y = FACE_X * 0.35 * u;
+  } else if (shot === 2) {                // walks right, facing where he goes
+    root.position.x = 1 + u * 3;
+    root.rotation.y = FACE_X;
+  } else if (shot === 3) {                // stops and turns back to camera
+    root.position.x = 4;
+    root.rotation.y = FACE_X * (1 - u);
+  } else if (shot === 4) {                // sprints right
+    root.position.x = 4 + u * 4;
+    root.rotation.y = FACE_X;
+  } else if (shot === 5) {                // in the air at the end
+    root.position.x = 8;
+    root.rotation.y = FACE_X;
+  } else {
+    root.position.x = 0; root.rotation.y = 0;
+  }
 
   if (a.anim === 'idle') loopAnim('idle', time);
   if (a.anim === 'wave') loopAnim('wave', time);
